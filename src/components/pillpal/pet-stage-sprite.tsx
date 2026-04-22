@@ -39,6 +39,12 @@ export function PetStageSprite({
           mood === "sad" && "opacity-90 saturate-[0.78]",
           mood === "neutral" && "opacity-95 saturate-[0.92]",
         )}
+        style={{
+          top: "52px",
+          right: "0px",
+          bottom: "0px",
+          left: "-2px",
+        }}
         priority={normalizePetStage(stage) <= 2}
       />
     </div>

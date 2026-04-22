@@ -48,16 +48,11 @@ function DevLevelBump() {
 export function HomeShell({ data }: { data: HomePageData }) {
   const feedingBurst = usePillPalUiStore((s) => s.feedingBurst);
 
-  const greeting = data.user?.name?.split(" ")[0] ?? "friend";
-
   return (
     <div className="relative mx-auto max-w-5xl space-y-8 px-4 pb-28 pt-6">
       <XpPopupsLayer />
 
       <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          Hello {greeting}
-        </p>
         <h1 className="text-4xl font-bold tracking-[-0.02em] text-foreground">
           Today’s care,{" "}
           <span className="text-primary">playfully</span> done.
