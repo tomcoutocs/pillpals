@@ -137,3 +137,60 @@
     @apply font-sans;
   }
 }
+
+/* Pet avatar motion — CSS keyframes (reliable with Next + React; see PetAvatar). */
+@keyframes pillpal-pet-idle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: translate3d(5px, -6px, 0) rotate(-1.6deg) scale(1.012);
+  }
+  36% {
+    transform: translate3d(-4px, -3px, 0) rotate(1.2deg) scale(1);
+  }
+  54% {
+    transform: translate3d(3px, -7px, 0) rotate(-0.9deg) scale(1.008);
+  }
+  72% {
+    transform: translate3d(-2px, -4px, 0) rotate(0.7deg) scale(1);
+  }
+}
+
+@keyframes pillpal-pet-feed {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scaleX(1) scaleY(1);
+  }
+  14% {
+    transform: translate3d(6px, -26px, 0) rotate(-5deg) scaleX(0.96) scaleY(1.08);
+  }
+  32% {
+    transform: translate3d(-6px, 8px, 0) rotate(5deg) scaleX(1.06) scaleY(0.9);
+  }
+  52% {
+    transform: translate3d(4px, -12px, 0) rotate(-3deg) scaleX(0.98) scaleY(1.05);
+  }
+  74% {
+    transform: translate3d(-3px, 4px, 0) rotate(2deg) scaleX(1.02) scaleY(0.98);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scaleX(1) scaleY(1);
+  }
+}
+
+.pillpal-pet-motion {
+  transform-origin: 50% 88%;
+  animation: pillpal-pet-idle 5.6s ease-in-out infinite;
+}
+
+.pillpal-pet-motion.pillpal-pet-motion--feed {
+  animation: pillpal-pet-feed 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillpal-pet-motion,
+  .pillpal-pet-motion.pillpal-pet-motion--feed {
+    animation: none !important;
+  }
+}

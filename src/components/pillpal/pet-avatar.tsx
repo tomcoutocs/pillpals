@@ -1,11 +1,30 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { PetMood } from "@/lib/pet-logic";
 import { PetStageSprite } from "@/components/pillpal/pet-stage-sprite";
 import { usePillPalUiStore } from "@/stores/pillpal-ui-store";
 import { cn } from "@/lib/utils";
+
+const FEED_ANIMATION_NAME = "pillpal-pet-feed";
+
+function subscribeReducedMotion(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false,
+  );
+}
 
 export function PetAvatar({
   stage,
@@ -18,10 +37,10 @@ export function PetAvatar({
   feedingBurst: number;
   streakGlow: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const anchorRef = useRef<HTMLDivElement>(null);
   const setXpPopupAnchorEl = usePillPalUiStore((s) => s.setXpPopupAnchorEl);
-  const [motionReady, setMotionReady] = useState(false);
+  const feeding = feedingBurst > 0;
 
   useEffect(() => {
     const el = anchorRef.current;
@@ -31,8 +50,20 @@ export function PetAvatar({
   }, [setXpPopupAnchorEl]);
 
   useEffect(() => {
-    setMotionReady(true);
-  }, []);
+    if (reduceMotion && feedingBurst > 0) {
+      usePillPalUiStore.getState().resetFeedingBurst();
+    }
+  }, [reduceMotion, feedingBurst]);
+
+  useEffect(() => {
+    if (!feeding) return;
+    const t = window.setTimeout(() => {
+      if (usePillPalUiStore.getState().feedingBurst > 0) {
+        usePillPalUiStore.getState().resetFeedingBurst();
+      }
+    }, 1300);
+    return () => window.clearTimeout(t);
+  }, [feeding, feedingBurst]);
 
   /** Fixed 4:5 frame so tall art never overflows into stats below. */
   const frameClass =
@@ -52,23 +83,19 @@ export function PetAvatar({
           aria-hidden
         />
       ) : null}
-      <motion.div
-        key={`${feedingBurst}-${stage}-${mood}`}
-        className="relative z-10 h-full w-full"
-        animate={
-          !motionReady || reduceMotion === true
-            ? {}
-            : {
-                y: [0, -6, 0],
-                rotate: mood === "happy" ? [0, -2, 2, 0] : [0, 1, -1, 0],
-                scale: feedingBurst ? [1, 1.06, 1.02, 1] : [1, 1.01, 1],
-              }
-        }
-        transition={{
-          type: "tween",
-          duration: feedingBurst ? 0.9 : 4.5,
-          repeat: feedingBurst ? 0 : Infinity,
-          ease: "easeInOut",
+      <div
+        className={cn(
+          "pillpal-pet-motion relative z-10 h-full w-full",
+          feeding && "pillpal-pet-motion--feed",
+        )}
+        onAnimationEnd={(e) => {
+          if (
+            e.animationName === FEED_ANIMATION_NAME &&
+            e.target === e.currentTarget &&
+            feedingBurst > 0
+          ) {
+            usePillPalUiStore.getState().resetFeedingBurst();
+          }
         }}
       >
         <PetStageSprite
@@ -77,7 +104,7 @@ export function PetAvatar({
           label={`Pet evolution stage ${stage}`}
           className="h-full w-full"
         />
-      </motion.div>
+      </div>
     </div>
   );
 }

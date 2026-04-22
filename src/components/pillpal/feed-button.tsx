@@ -5,7 +5,13 @@ import { feedPetAction } from "@/app/actions/pill-actions";
 import { toast } from "sonner";
 import { usePillPalUiStore } from "@/stores/pillpal-ui-store";
 import { useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import {
+  startTransition,
+  useEffect,
+  useOptimistic,
+  useState,
+  useTransition,
+} from "react";
 import { cn } from "@/lib/utils";
 import { PET_FEED_XP } from "@/lib/pet-logic";
 
@@ -40,7 +46,9 @@ export function FeedButton({
         disabled={!effectiveCanFeed || pending}
         whileTap={allowTap ? { scale: 0.96 } : undefined}
         onClick={() => {
-          setOptimisticFeeding(true);
+          startTransition(() => {
+            setOptimisticFeeding(true);
+          });
           triggerFeeding();
           pushXp(PET_FEED_XP);
           toast.success("Yum — hunger and happiness bumped!", {

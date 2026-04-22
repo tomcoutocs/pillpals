@@ -8,7 +8,12 @@ import { usePillPalUiStore } from "@/stores/pillpal-ui-store";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import {
+  startTransition,
+  useOptimistic,
+  useState,
+  useTransition,
+} from "react";
 import { toast } from "sonner";
 
 function tone(status: WeekDayVM["status"], isOpen: boolean) {
@@ -46,7 +51,9 @@ function DoseFeedRow({
 
   const feed = (taken: boolean) => {
     if (!pill.logId) return;
-    setOptimisticTaken(taken);
+    startTransition(() => {
+      setOptimisticTaken(taken);
+    });
     if (taken) {
       pushXp(PET_PILL_CHECK_XP);
       toast.success("Your pal got that dose.", { duration: 1600 });

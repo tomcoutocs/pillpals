@@ -12,6 +12,8 @@ type PillPalUiState = {
   /** Pet image bounds; XP popups default to this element’s center (viewport-normalized). */
   xpPopupAnchorEl: HTMLElement | null;
   triggerFeeding: () => void;
+  /** Clears feed animation so idle motion resumes after the bounce finishes. */
+  resetFeedingBurst: () => void;
   triggerMedSnack: () => void;
   setXpPopupAnchorEl: (el: HTMLElement | null) => void;
   /** Pass `x` and `y` (0–1 viewport) together to override anchor; omit both to use pet anchor. */
@@ -26,6 +28,7 @@ export const usePillPalUiStore = create<PillPalUiState>((set, get) => ({
   xpPopupAnchorEl: null,
   triggerFeeding: () =>
     set((s) => ({ feedingBurst: s.feedingBurst + 1 })),
+  resetFeedingBurst: () => set({ feedingBurst: 0 }),
   triggerMedSnack: () =>
     set((s) => ({ medSnackBurst: s.medSnackBurst + 1 })),
   setXpPopupAnchorEl: (el) => set({ xpPopupAnchorEl: el }),
