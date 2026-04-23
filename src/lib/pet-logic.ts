@@ -6,8 +6,8 @@ const MAX_STAT = 100;
 export const PET_FEED_XP = 10;
 export const PET_PILL_CHECK_XP = 2;
 
-/** Stage bands are 5 levels wide, offset: 1–4 → stage 1, 5–9 → 2, …, 45–49 → 10. */
-export const PET_LEVELS_PER_STAGE = 5;
+/** Stage bands are 3 levels wide: 1–2 → stage 1, 3–5 → 2, …, 24–26 → 9; 27+ stays 10. */
+export const PET_LEVELS_PER_STAGE = 3;
 export const PET_STAGE_MAX = 10;
 
 /** Health lost per missed scheduled day (10% on 0–100 scale). */
@@ -22,7 +22,7 @@ export function clampStat(n: number): number {
 }
 
 /**
- * Stage 1..10 from level: 1–4 → 1, 5–9 → 2, 10–14 → 3, …, 45–49 → 10; 50+ stays 10.
+ * Stage 1..10 from level: 1–2 → 1, 3–5 → 2, 6–8 → 3, …, 24–26 → 9; 27+ stays 10.
  */
 export function getPetStageFromLevel(level: number): number {
   const safe = Math.max(1, level);
